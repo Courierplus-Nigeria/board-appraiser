@@ -1,0 +1,47 @@
+services:
+  board_eval_be:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        UID: 1000
+        GID: 1000
+    image: trackplus/board-eval-php:8.3
+    container_name: trackplus-board-eval-be
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    environment:
+      - APP_ENV=local
+      - PHP_IDE_CONFIG=serverName=trackplus-board-eval-be
+      # Connects directly to the shared Trackplus database container in Infras
+      - DB_HOST=trackplus-mysql
+    networks:
+      - trackplus-network
+
+  board_eval_nginx:
+    image: nginx:1.28-alpine
+    container_name: trackplus-board-eval-nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8095}:80"
+    environment:
+      - VIRTUAL_HOST=board-eval.courierplus-ng.test
+      - VIRTUAL_PORT=80
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - board_eval_be
+    networks:
+      - trackplus-network
+      - paytaara-network
+
+networks:
+  trackplus-network:
+    external: true
+  paytaara-network:
+    name: paytaara-network
+    external: true
