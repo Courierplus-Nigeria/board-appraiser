@@ -442,37 +442,131 @@ Route::prefix('account')->name('account.')->group(function () {
         return view('account.cycles.index', compact('initialCycles'));
     })->name('cycles.index');
 
-    // Company Secretary: Questionnaires & Rating Question Builder
+    // Company Secretary: Questionnaires & Rating Question Builder (Unified 3-Tier + Cycle Linking)
     Route::get('/questionnaires', function () {
-        $initialTemplates = [
-            ['key' => 'self_assessment', 'short_title' => '1. Director Self-Assessment', 'full_title' => 'Individual Director Self-Assessment (10 Qs)', 'stage_target' => 'Stage 1 • Self-Rating', 'confidentiality' => 'Compared side-by-side with Chair ratings', 'questions' => [
-                ['text' => 'I understand the Company\'s business model, strategy, risk profile and governance framework.', 'competency' => 'Strategic Knowledge', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'I prepare adequately for Board and committee meetings.', 'competency' => 'Preparation', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'I attend meetings regularly and participate actively and constructively.', 'competency' => 'Attendance', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'I exercise independent judgement and raise difficult issues where necessary.', 'competency' => 'Independent Judgement', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-            ]],
-            ['key' => 'committee_member', 'short_title' => '2. Committee Chair Review', 'full_title' => 'Assessment of Committee Members (10 Qs + 3 Comments)', 'stage_target' => 'Stage 2 • Committee Chair', 'confidentiality' => 'Shown in side-by-side Director Appraisal', 'questions' => [
-                ['text' => 'Attends Committee meetings regularly and punctually.', 'competency' => 'Attendance', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'Adequately prepares for meetings by reviewing Committee papers.', 'competency' => 'Preparation', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'Key strengths and contributions to the Committee', 'competency' => 'Qualitative Feedback', 'type' => 'open_text', 'required' => true, 'active' => true],
-            ]],
-            ['key' => 'board_member', 'short_title' => '3. Board Chair Assessment', 'full_title' => 'Assessment of Individual Board Members (10 Qs)', 'stage_target' => 'Stage 3 • Board Chairman', 'confidentiality' => 'Final rating in side-by-side Director Appraisal', 'questions' => [
-                ['text' => 'Attends Board meetings regularly and punctually.', 'competency' => 'Attendance', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'Constructively challenges Management and seeks clarification on important matters.', 'competency' => 'Constructive Challenge', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'What are the director\'s key strengths and areas requiring improvement?', 'competency' => 'Chairman Debrief', 'type' => 'open_text', 'required' => true, 'active' => true],
-            ]],
-            ['key' => 'board_effectiveness', 'short_title' => '4. Board Effectiveness', 'full_title' => 'Board Effectiveness Questionnaire (18 Qs + 4 Open)', 'stage_target' => 'Collective Survey', 'confidentiality' => 'Strictly anonymized & aggregated', 'questions' => [
-                ['text' => 'The Board has a clear understanding of the Company\'s purpose, strategic direction and key objectives.', 'competency' => 'Purpose & Strategy', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-                ['text' => 'What single change would most improve the Board\'s effectiveness?', 'competency' => 'Open Reflection', 'type' => 'open_text', 'required' => true, 'active' => true],
-            ]],
-            ['key' => 'committee_effectiveness', 'short_title' => '5. Committee Effectiveness', 'full_title' => 'Committee Effectiveness Questionnaire (10 Qs)', 'stage_target' => 'Committee Survey', 'confidentiality' => 'Anonymized per Committee', 'questions' => [
-                ['text' => 'The Committee has a clear mandate, approved terms of reference and annual workplan.', 'competency' => 'Mandate', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-            ]],
-            ['key' => 'chairman_effectiveness', 'short_title' => '6. Chairman Effectiveness', 'full_title' => 'Chairman Effectiveness Questionnaire (10 Qs)', 'stage_target' => 'Upward Peer Survey', 'confidentiality' => 'Strictly anonymized; Gov/HR & CoSec', 'questions' => [
-                ['text' => 'Provides effective leadership and promotes collective responsibility.', 'competency' => 'Leadership', 'type' => 'rating_1_5', 'required' => true, 'active' => true],
-            ]],
+        $availableCycles = [
+            ['title' => '2026 Annual Board Evaluation', 'status' => 'Active'],
+            ['title' => 'Q1 2027 Board Pulse Review', 'status' => 'Draft'],
+            ['title' => 'Mid-Year 2026 Committee Check-In', 'status' => 'Closed'],
         ];
-        return view('account.questionnaires.index', compact('initialTemplates'));
+
+        $initialTemplates = [
+            [
+                'key' => 'director_360',
+                'short_title' => '1. Individual Director 360° Appraisal',
+                'full_title' => 'Unified 3-Tier Director Appraisal (Stage 1 Self → Stage 2 Comm. Chair → Stage 3 Board Chair)',
+                'stage_target' => '3-Tier Individual Appraisal',
+                'confidentiality' => 'Compared 1-to-1 across Self, Committee Chair(s), and Board Chairman',
+                'is_unified_3tier' => true,
+                'assigned_cycles' => ['2026 Annual Board Evaluation', 'Q1 2027 Board Pulse Review'],
+                'questions' => [
+                    [
+                        'text' => 'I understand the Company\'s business model, strategy, risk profile and governance framework.',
+                        'stage2_text' => 'Demonstrates a good understanding of the Committee\'s mandate, responsibilities and workplan.',
+                        'stage3_text' => 'Demonstrates relevant knowledge and understanding of the Company\'s business and industry.',
+                        'competency' => 'Strategic Knowledge',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'I prepare adequately for Board and committee meetings.',
+                        'stage2_text' => 'Adequately prepares for meetings by reviewing Committee papers and relevant documents.',
+                        'stage3_text' => 'Adequately prepares for meetings by reviewing Board papers and relevant documents.',
+                        'competency' => 'Meeting Preparation',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'I attend meetings regularly and participate actively and constructively.',
+                        'stage2_text' => 'Attends Committee meetings regularly and punctually, contributing constructively.',
+                        'stage3_text' => 'Attends Board meetings regularly and punctually, participating actively.',
+                        'competency' => 'Attendance & Participation',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'I exercise independent judgement and raise difficult issues where necessary.',
+                        'stage2_text' => 'Exercises sound judgment and independent thinking in considering issues before the Committee.',
+                        'stage3_text' => 'Exercises sound judgment and independent thinking in Board deliberations.',
+                        'competency' => 'Independent Judgement',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'I understand and manage actual, potential and perceived conflicts of interest.',
+                        'stage2_text' => '',
+                        'stage3_text' => 'Demonstrates an understanding of fiduciary duties and corporate governance responsibilities.',
+                        'competency' => 'Fiduciary & Governance',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'I follow through on responsibilities and assigned actions.',
+                        'stage2_text' => 'Follows up on Committee decisions, recommendations and assigned responsibilities.',
+                        'stage3_text' => '',
+                        'competency' => 'Action Follow-Up',
+                        'type' => 'rating_1_5',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                    [
+                        'text' => 'Key strengths, areas requiring improvement, and recommended training',
+                        'stage2_text' => '',
+                        'stage3_text' => '',
+                        'competency' => 'Qualitative Feedback',
+                        'type' => 'open_text',
+                        'required' => true,
+                        'active' => true,
+                    ],
+                ],
+            ],
+            [
+                'key' => 'board_effectiveness',
+                'short_title' => '2. Board Effectiveness Survey',
+                'full_title' => 'Collective Board Effectiveness Questionnaire (18 Qs + 4 Open)',
+                'stage_target' => 'Collective Board Survey',
+                'confidentiality' => 'Strictly anonymized & aggregated into Board Effectiveness Report',
+                'is_unified_3tier' => false,
+                'assigned_cycles' => ['2026 Annual Board Evaluation'],
+                'questions' => [
+                    ['text' => 'The Board has a clear understanding of the Company\'s purpose, strategic direction and key objectives.', 'competency' => 'Purpose & Strategy', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                    ['text' => 'The Board effectively oversees enterprise risk management, internal control, compliance and assurance.', 'competency' => 'Risk & Internal Control', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                    ['text' => 'What single change would most improve the Board\'s effectiveness?', 'competency' => 'Open Reflection', 'type' => 'open_text', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                ],
+            ],
+            [
+                'key' => 'committee_effectiveness',
+                'short_title' => '3. Committee Effectiveness Survey',
+                'full_title' => 'Standing Committee Effectiveness Questionnaire (10 Qs)',
+                'stage_target' => 'Committee Survey',
+                'confidentiality' => 'Anonymized & aggregated per Standing Committee',
+                'is_unified_3tier' => false,
+                'assigned_cycles' => ['2026 Annual Board Evaluation', 'Mid-Year 2026 Committee Check-In'],
+                'questions' => [
+                    ['text' => 'The Committee has a clear mandate, approved terms of reference and annual workplan.', 'competency' => 'Mandate & Workplan', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                    ['text' => 'The Committee scrutinises management proposals, risks, assumptions and assurance reports effectively.', 'competency' => 'Risk Scrutiny', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                ],
+            ],
+            [
+                'key' => 'chairman_effectiveness',
+                'short_title' => '4. Chairman Effectiveness Survey',
+                'full_title' => 'Upward Board Chairman Effectiveness Questionnaire (10 Qs)',
+                'stage_target' => 'Upward Peer Leadership',
+                'confidentiality' => 'Strictly anonymized; reviewed by Gov/HR Chair & Company Secretary',
+                'is_unified_3tier' => false,
+                'assigned_cycles' => ['2026 Annual Board Evaluation'],
+                'questions' => [
+                    ['text' => 'Provides effective leadership and promotes collective responsibility.', 'competency' => 'Board Leadership', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                    ['text' => 'Maintains an appropriate relationship with the CEO and preserves role boundaries.', 'competency' => 'Chair–CEO Boundary', 'type' => 'rating_1_5', 'required' => true, 'active' => true, 'stage2_text' => '', 'stage3_text' => ''],
+                ],
+            ],
+        ];
+        return view('account.questionnaires.index', compact('initialTemplates', 'availableCycles'));
     })->name('questionnaires.index');
 
     // Company Secretary: Standing Committees & Chairmanship Management
