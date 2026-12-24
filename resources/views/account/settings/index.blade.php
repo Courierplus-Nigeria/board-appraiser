@@ -4,8 +4,8 @@
 
 @section('content')
     @component('layouts.component.page-header', [
-        'title' => 'General Settings & Governance Policies',
-        'subtitle' => 'Switch between Blind Rating and Visible Previous-Stage Rating mode, and configure multi-committee aggregation, Chairman loop protection, and confidentiality.',
+        'title' => 'General Settings',
+        'subtitle' => 'Configure platform-wide display preferences for multi-committee scores in the Board Matrix.',
     ])
         @slot('actions')
             <button type="button" @click="notify('All Governance Policy Settings saved!')"

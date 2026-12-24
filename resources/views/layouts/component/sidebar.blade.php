@@ -1,7 +1,7 @@
 @php
     $inAppraisals = request()->routeIs('account.assessments.*', 'account.committee-reviews.*', 'account.board-chairman.*');
     $inInsights = request()->routeIs('account.matrix.*', 'account.scorecard.*', 'account.reports.*');
-    $inAdmin = request()->routeIs('account.cycles.*', 'account.questionnaires.*', 'account.members.*', 'account.audit.*');
+    $inAdmin = request()->routeIs('account.cycles.*', 'account.questionnaires.*', 'account.committees.*', 'account.members.*', 'account.audit.*');
 @endphp
 
 <aside :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', isMini ? 'lg:w-[72px]' : 'lg:w-64']"
@@ -97,7 +97,7 @@
                         <svg x-show="!isMini" class="w-3.5 h-3.5 transition-transform" :class="openInsights ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div x-show="openInsights && !isMini" class="mt-1 pl-9 pr-2 space-y-0.5">
-                        <a x-show="['cosec', 'board_chair', 'committee_chair'].includes(activeRole) || directorReportScope === 'full_board'"
+                        <a x-show="['cosec', 'board_chair', 'committee_chair'].includes(activeRole)"
                            href="{{ route('account.matrix.index') }}"
                            class="block py-2 text-[13px] transition {{ request()->routeIs('account.matrix.*') ? 'text-[#10379B] font-semibold' : 'text-slate-500 hover:text-slate-900' }}">
                             At-a-Glance Board Matrix
@@ -135,6 +135,10 @@
                         <a href="{{ route('account.questionnaires.index') }}"
                            class="block py-2 text-[13px] transition {{ request()->routeIs('account.questionnaires.*') ? 'text-[#10379B] font-semibold' : 'text-slate-500 hover:text-slate-900' }}">
                             Questionnaires &amp; Builder
+                        </a>
+                        <a href="{{ route('account.committees.index') }}"
+                           class="block py-2 text-[13px] transition {{ request()->routeIs('account.committees.*') ? 'text-[#10379B] font-semibold' : 'text-slate-500 hover:text-slate-900' }}">
+                            Standing Committees
                         </a>
                         <a href="{{ route('account.members.index') }}"
                            class="block py-2 text-[13px] transition {{ request()->routeIs('account.members.*') ? 'text-[#10379B] font-semibold' : 'text-slate-500 hover:text-slate-900' }}">

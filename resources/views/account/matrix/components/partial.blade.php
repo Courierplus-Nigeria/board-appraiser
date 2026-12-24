@@ -1,6 +1,6 @@
 <div x-data="{ filterGap: 'all', search: '' }">
-    {{-- Confidentiality Rule #3: Restricted Personal View when previewing as Individual Director --}}
-    <div x-show="activeRole === 'director' && directorReportScope === 'personal_only'" x-cloak class="space-y-5">
+    {{-- Confidentiality Rule #3: Directors Strictly Restricted to Personal Scorecard --}}
+    <div x-show="activeRole === 'director'" x-cloak class="space-y-5">
         <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <span class="px-2.5 py-0.5 rounded-full bg-white text-[#10379B] text-[11px] font-semibold border border-blue-200">
@@ -50,7 +50,7 @@
     </div>
 
     {{-- Full Board Matrix --}}
-    <div x-show="activeRole !== 'director' || directorReportScope === 'full_board'">
+    <div x-show="activeRole !== 'director'">
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
             @include('layouts.component.stat-card', ['label' => 'Self-Assessment Mean', 'value' => '4.51 / 5.0', 'delta' => 'Stage 1 across Directors', 'tone' => 'purple'])
             @include('layouts.component.stat-card', ['label' => 'Committee Chair Mean', 'value' => '4.28 / 5.0', 'delta' => 'Multi-committee weighted avg', 'tone' => 'blue'])

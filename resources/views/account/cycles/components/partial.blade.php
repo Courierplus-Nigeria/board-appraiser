@@ -34,9 +34,13 @@
             const rec = { ...this.form, completion: this.editingIdx !== null ? this.cycles[this.editingIdx].completion : 0, participants: '9 Directors • 4 Committees' };
             if (this.editingIdx !== null) {
                 this.cycles[this.editingIdx] = rec;
-                this.notify('Updated appraisal cycle: ' + rec.title);
+                if (rec.status === 'Active') {
+                    this.setBlindMode(rec.scoring_mode === 'Blind / Independent');
+                }
+                this.notify('Updated appraisal cycle: ' + rec.title + ' (' + rec.scoring_mode + ')');
             } else {
                 this.cycles.unshift(rec);
+                this.setBlindMode(rec.scoring_mode === 'Blind / Independent');
                 this.notify('Created new ' + rec.cadence + ' appraisal period: ' + rec.title);
             }
             this.modalOpen = false;
@@ -44,7 +48,8 @@
         launch(idx) {
             this.cycles[idx].status = 'Active';
             this.setCycle(this.cycles[idx].title);
-            this.notify('Launched ' + this.cycles[idx].title + ' & dispatched invitations!');
+            this.setBlindMode(this.cycles[idx].scoring_mode === 'Blind / Independent');
+            this.notify('Launched ' + this.cycles[idx].title + ' (' + this.cycles[idx].scoring_mode + ')');
         },
         close(idx) {
             this.cycles[idx].status = 'Closed';
@@ -94,7 +99,7 @@
                         <p class="text-xs text-slate-500 mt-0.5" x-text="cycle.participants + ' • ' + cycle.scoring_mode + ' • ' + cycle.reminder_rule"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button type="button" @click="setCycle(cycle.title)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Switch Here</button>
+                        <button type="button" @click="setCycle(cycle.title); setBlindMode(cycle.scoring_mode === 'Blind / Independent')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Switch Here</button>
                         <button type="button" @click="openEdit(idx)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Edit Deadlines</button>
                         <button type="button" x-show="cycle.status === 'Draft'" @click="launch(idx)" class="px-3.5 py-1.5 rounded-lg bg-[#10379B] text-white text-xs font-semibold">Launch Flow</button>
                         <button type="button" x-show="cycle.status === 'Active'" @click="close(idx)" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Close</button>

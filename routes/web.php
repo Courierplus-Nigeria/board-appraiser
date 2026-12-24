@@ -475,6 +475,64 @@ Route::prefix('account')->name('account.')->group(function () {
         return view('account.questionnaires.index', compact('initialTemplates'));
     })->name('questionnaires.index');
 
+    // Company Secretary: Standing Committees & Chairmanship Management
+    Route::get('/committees', function () {
+        $initialCommittees = [
+            [
+                'code' => 'COM-001',
+                'name' => 'Audit & Enterprise Risk Committee',
+                'short_name' => 'Audit & Risk',
+                'type' => 'Standing Committee',
+                'chair_name' => 'Alhaji M. Danjuma (FCA)',
+                'mandate' => 'Financial reporting integrity, internal audit assurance, cybersecurity, and enterprise risk controls.',
+                'members_count' => 4,
+                'status' => 'Active',
+            ],
+            [
+                'code' => 'COM-002',
+                'name' => 'Governance, Nomination & HR Committee',
+                'short_name' => 'Gov & HR',
+                'type' => 'Standing Committee',
+                'chair_name' => 'Justice (Rtd.) Funmi Williams',
+                'mandate' => 'Board composition, succession planning, executive remuneration, and annual Board evaluation oversight.',
+                'members_count' => 3,
+                'status' => 'Active',
+            ],
+            [
+                'code' => 'COM-003',
+                'name' => 'Finance & Strategy Committee',
+                'short_name' => 'Finance',
+                'type' => 'Standing Committee',
+                'chair_name' => 'Chief Kola Balogun',
+                'mandate' => 'Capital allocation, annual budgets, major investment reviews, and long-term corporate strategy.',
+                'members_count' => 4,
+                'status' => 'Active',
+            ],
+            [
+                'code' => 'COM-004',
+                'name' => 'Technology & Operations Committee',
+                'short_name' => 'Tech & Ops',
+                'type' => 'Standing Committee',
+                'chair_name' => 'Dr. Adebayo Adeyemi',
+                'mandate' => 'Digital logistics infrastructure, cloud migration governance, and operational resilience.',
+                'members_count' => 3,
+                'status' => 'Active',
+            ],
+        ];
+
+        $availableDirectors = [
+            'Alhaji M. Danjuma (FCA)',
+            'Justice (Rtd.) Funmi Williams',
+            'Chief Kola Balogun',
+            'Dr. Adebayo Adeyemi',
+            'Mrs. Bisi Okafor',
+            'Engr. Tunde Bakare',
+            'Mr. Chidi Nwosu',
+        ];
+
+        return view('account.committees.index', compact('initialCommittees', 'availableDirectors'));
+    })->name('committees.index');
+
     // Company Secretary: Board Members, Roles & Add Member Form
     Route::prefix('members')->name('members.')->group(function () {
         Route::get('/', function () {
