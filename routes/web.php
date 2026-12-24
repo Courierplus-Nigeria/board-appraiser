@@ -666,6 +666,18 @@ Route::prefix('account')->name('account.')->group(function () {
     // General Governance Settings
     Route::view('/settings', 'account.settings.index')->name('settings.index');
 
+    // Notifications Center
+    Route::get('/notifications', function () {
+        $initialNotifications = [
+            ['id' => 1, 'category' => 'Appraisal', 'title' => 'Stage 1 Submitted: Mrs. Bisi Okafor', 'body' => 'Self-Assessment completed and routed to Governance & HR Committee Chairman for Stage 2 rating.', 'time' => '12 mins ago', 'unread' => true, 'tone' => 'blue', 'url' => route('account.committee-reviews.evaluate', ['director' => 'bisi-okafor'])],
+            ['id' => 2, 'category' => 'Appraisal', 'title' => 'Ready for Stage 3 Sign-Off: Dr. A. Adeyemi', 'body' => 'Audit & Risk Committee Chairs finalized Stage 2 reviews. Ready for Board Chairman final appraisal.', 'time' => '1 hour ago', 'unread' => true, 'tone' => 'purple', 'url' => route('account.board-chairman.evaluate', ['director' => 'adebayo-adeyemi'])],
+            ['id' => 3, 'category' => 'Alert', 'title' => 'Perception Gap (-1.40 pts) Flagged', 'body' => 'Variance of -1.40 pts detected between Self-Rating (4.80) and Board Chair Rating (3.40) for Mrs. B. Okafor.', 'time' => '3 hours ago', 'unread' => true, 'tone' => 'rose', 'url' => route('account.matrix.director', ['director' => 'bisi-okafor'])],
+            ['id' => 4, 'category' => 'Deadline', 'title' => 'Stage 1 Submission Reminder (2 Directors Pending)', 'body' => 'Automated reminder scheduled 72 hours before the Jan 12 Stage 1 deadline for 2 remaining draft submissions.', 'time' => 'Yesterday • 4:15 PM', 'unread' => false, 'tone' => 'emerald', 'url' => route('account.cycles.index')],
+            ['id' => 5, 'category' => 'Governance', 'title' => '2026 Annual Board Evaluation Cycle Launched', 'body' => 'Blind / Independent Scoring Mode active; 9 Directors and 4 Standing Committees invited via magic-link.', 'time' => 'Dec 22, 2026 • 9:00 AM', 'unread' => false, 'tone' => 'blue', 'url' => route('account.audit.index')],
+        ];
+        return view('account.notifications.index', compact('initialNotifications'));
+    })->name('notifications.index');
+
     // Director Profile
     Route::get('/profile', function () {
         $directorProfile = [
